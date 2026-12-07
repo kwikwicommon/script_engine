@@ -17,6 +17,9 @@ class ScriptProgram {
   final int priority;
   final int version;
   final String? description;
+  final String? host;
+  final String? urlPattern;
+  final String? sampleRequestId;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -30,6 +33,9 @@ class ScriptProgram {
     this.priority = 0,
     this.version = currentVersion,
     this.description,
+    this.host,
+    this.urlPattern,
+    this.sampleRequestId,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -45,6 +51,9 @@ class ScriptProgram {
       priority: (json['priority'] as num?)?.toInt() ?? 0,
       version: (json['version'] as num?)?.toInt() ?? currentVersion,
       description: json['description'] as String?,
+      host: json['host'] as String?,
+      urlPattern: json['urlPattern'] as String?,
+      sampleRequestId: json['sampleRequestId'] as String?,
       createdAt:
           DateTime.tryParse(json['createdAt'] as String? ?? '') ??
           DateTime.now(),
@@ -64,6 +73,9 @@ class ScriptProgram {
     int? priority,
     int? version,
     Object? description = _sentinel,
+    Object? host = _sentinel,
+    Object? urlPattern = _sentinel,
+    Object? sampleRequestId = _sentinel,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -79,6 +91,13 @@ class ScriptProgram {
       description: identical(description, _sentinel)
           ? this.description
           : description as String?,
+      host: identical(host, _sentinel) ? this.host : host as String?,
+      urlPattern: identical(urlPattern, _sentinel)
+          ? this.urlPattern
+          : urlPattern as String?,
+      sampleRequestId: identical(sampleRequestId, _sentinel)
+          ? this.sampleRequestId
+          : sampleRequestId as String?,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -95,6 +114,9 @@ class ScriptProgram {
       'priority': priority,
       'version': version,
       'description': description,
+      if (host != null) 'host': host,
+      if (urlPattern != null) 'urlPattern': urlPattern,
+      if (sampleRequestId != null) 'sampleRequestId': sampleRequestId,
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
     };

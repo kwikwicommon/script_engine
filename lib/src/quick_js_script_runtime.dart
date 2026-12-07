@@ -99,7 +99,7 @@ class QuickJsFfiScriptRuntime implements JavaScriptScriptRuntime {
     if (bindings == null) {
       return const QuickJsScriptResult(
         errors: <String>[
-          'QuickJS prebuild was not found. Package script_engine/prebuild/macos/libforcesniff_quickjs.dylib.zip or use the CLI fallback.',
+          'The bundled QuickJS runtime is unavailable on this platform.',
         ],
       );
     }
@@ -155,7 +155,8 @@ class QuickJsFfiScriptRuntime implements JavaScriptScriptRuntime {
       const QuickJsScriptRuntime()._validateSource(source);
 
   _QuickJsApi? _resolveBindings() {
-    if (Platform.isMacOS && pathResolver == defaultLibraryPaths) {
+    if ((Platform.isMacOS || Platform.isWindows) &&
+        pathResolver == defaultLibraryPaths) {
       try {
         bundled.ForceSniffQuickJsRuntimeManifestJSON();
         return _QuickJsApi.packaged();

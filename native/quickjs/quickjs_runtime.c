@@ -3,7 +3,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if defined(_WIN32)
+#include <windows.h>
+#define FORCESNIFF_EXPORT __declspec(dllexport)
+#else
 #include <sys/time.h>
+#define FORCESNIFF_EXPORT
+#endif
 
 typedef struct {
   char *output;
@@ -13,9 +19,13 @@ typedef struct {
 } ForceSniffQuickJsState;
 
 static int64_t forcesniff_now_ms(void) {
+#if defined(_WIN32)
+  return (int64_t)GetTickCount64();
+#else
   struct timeval tv;
   gettimeofday(&tv, NULL);
   return ((int64_t)tv.tv_sec * 1000) + ((int64_t)tv.tv_usec / 1000);
+#endif
 }
 
 static char *forcesniff_strdup(const char *value) {
@@ -155,7 +165,7 @@ static void forcesniff_track_rejection(JSContext *ctx, JSValueConst promise,
   JS_FreeValue(ctx, global);
 }
 
-char *ForceSniffQuickJsExecute(const char *source, int timeout_ms,
+FORCESNIFF_EXPORT char *ForceSniffQuickJsExecute(const char *source, int timeout_ms,
                                int64_t memory_limit_bytes) {
   if (source == NULL) {
     return forcesniff_json_error("QuickJS source is empty.");
@@ -214,11 +224,11 @@ char *ForceSniffQuickJsExecute(const char *source, int timeout_ms,
   return output;
 }
 
-void ForceSniffQuickJsFree(char *ptr) {
+FORCESNIFF_EXPORT void ForceSniffQuickJsFree(char *ptr) {
   free(ptr);
 }
 
-const char *ForceSniffQuickJsRuntimeManifestJSON(void) {
+FORCESNIFF_EXPORT const char *ForceSniffQuickJsRuntimeManifestJSON(void) {
   return "{\"name\":\"ForceSniff QuickJS Runtime\",\"abi\":1,"
          "\"features\":[\"memory_limit\",\"interrupt_timeout\"]}";
 }
@@ -230,7 +240,7 @@ typedef struct {
   ForceSniffQuickJsState state;
 } ForceSniffQuickJsSession;
 
-void *ForceSniffQuickJsSessionCreate(int64_t memory_limit_bytes) {
+FORCESNIFF_EXPORT void *ForceSniffQuickJsSessionCreate(int64_t memory_limit_bytes) {
   ForceSniffQuickJsSession *session = calloc(1, sizeof(*session));
   if (!session) return NULL;
   session->runtime = JS_NewRuntime();
@@ -247,7 +257,7 @@ void *ForceSniffQuickJsSessionCreate(int64_t memory_limit_bytes) {
   return session;
 }
 
-char *ForceSniffQuickJsSessionEval(void *opaque, const char *source, int timeout_ms) {
+FORCESNIFF_EXPORT char *ForceSniffQuickJsSessionEval(void *opaque, const char *source, int timeout_ms) {
   ForceSniffQuickJsSession *session = opaque;
   session->state.deadline_ms = forcesniff_now_ms() + timeout_ms;
   session->state.output_len = 0;
@@ -276,7 +286,7 @@ char *ForceSniffQuickJsSessionEval(void *opaque, const char *source, int timeout
   return forcesniff_strdup(session->state.output_len ? session->state.output : "{}");
 }
 
-void ForceSniffQuickJsSessionDestroy(void *opaque) {
+FORCESNIFF_EXPORT void ForceSniffQuickJsSessionDestroy(void *opaque) {
   ForceSniffQuickJsSession *session = opaque;
   if (!session) return;
   JS_FreeContext(session->ctx);

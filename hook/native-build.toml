@@ -22,8 +22,8 @@ _GNU_SOURCE = ""
 CONFIG_VERSION = '"2026-06-04"'
 
 [build]
-platforms = ["macos"]
-macos_universal = false
+platforms = ["macos", "windows"]
+macos_universal = true
 
 [apple]
 macos_deployment_target = "11.0"
