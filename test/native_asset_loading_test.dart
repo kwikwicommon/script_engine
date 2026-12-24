@@ -30,6 +30,21 @@ void main() {
     expect(runtime.openSession, throwsStateError);
   });
 
+  test('failed print conversion preserves a usable native session', () {
+    const runtime = QuickJsFfiScriptRuntime(memoryLimitBytes: 4 * 1024 * 1024);
+    final session = runtime.openSession();
+    addTearDown(session.close);
+    final failure = session.evaluate(
+      'print({toString(){return "x".repeat(100000000);}});',
+      const Duration(seconds: 1),
+    );
+    expect(failure['errors'], isNotEmpty);
+    expect(
+      session.evaluate('print(JSON.stringify({ok:true}));', const Duration(seconds: 1)),
+      {'ok': true},
+    );
+  });
+
   test(
     'SDK asset and explicit unpacked libraries own independent sessions',
     () async {

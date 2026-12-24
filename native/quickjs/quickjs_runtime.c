@@ -106,14 +106,21 @@ static JSValue forcesniff_print(JSContext *ctx, JSValueConst this_val, int argc,
     state->output[0] = '\0';
   }
   for (int index = 0; index < argc; index++) {
+    /* Failed conversion has no owned CString and preserves its exception. */
     const char *item = JS_ToCString(ctx, argv[index]);
     if (item == NULL) {
-      item = "";
+      return JS_EXCEPTION;
     }
     if (index > 0) {
-      forcesniff_append_output(state, " ");
+      if (forcesniff_append_output(state, " ") != 0) {
+        JS_FreeCString(ctx, item);
+        return JS_ThrowOutOfMemory(ctx);
+      }
     }
-    forcesniff_append_output(state, item);
+    if (forcesniff_append_output(state, item) != 0) {
+      JS_FreeCString(ctx, item);
+      return JS_ThrowOutOfMemory(ctx);
+    }
     JS_FreeCString(ctx, item);
   }
   return JS_UNDEFINED;
